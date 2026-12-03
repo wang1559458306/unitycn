@@ -28,6 +28,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Iterable
 
+from .probe import CURL
+
 # ---------------------------------------------------------------- 抓取出口
 # 同一份文件按顺序尝试。raw 放最后：它在受限网络里最不稳。
 MIRRORS = (
@@ -199,12 +201,12 @@ def fetch_url(url: str, jsd: str, cache_dir: str, timeout: int = 25,
     tag = cache_key or re.sub(r"[^A-Za-z0-9_.-]", "_", jsd.split("/")[-1] or "src")
     out = os.path.join(cache_dir, f"{tag}.txt")
 
-    for tpl in MIRRORS:
-        target = tpl.format(url=url, jsd=jsd) if jsd else (
-            url if tpl == "{url}" else url)
+    templates = MIRRORS if jsd else ("{url}",)
+    for tpl in templates:
+        target = tpl.format(url=url, jsd=jsd)
         try:
             r = subprocess.run(
-                ["curl.exe", "-s", "-L", "--max-time", str(timeout),
+                [CURL, "-s", "-L", "--max-time", str(timeout),
                  "-o", out, "-w", "%{http_code}", target],
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=timeout + 8)

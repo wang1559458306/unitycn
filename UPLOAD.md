@@ -67,7 +67,7 @@ GitHub 从 2021 年起不接受账号密码推送，必须用 token。
 ## 如果不想跑脚本，手敲这四行
 
 ```powershell
-cd "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\unity7"
+cd <仓库根目录>   # 含 unitycn\ 文件夹的那个目录
 
 # 1) 改成你自己的身份（否则提交记录里是 unitycn@localhost）
 git config user.name  "你的名字"

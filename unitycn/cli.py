@@ -38,7 +38,9 @@ def cmd_pool(a):
 
 def cmd_versions(a):
     stream = "ALPHA" if a.alpha else ("BETA" if a.beta else None)
-    rel = find_release(None if a.alpha else a.version, stream=stream)
+    # 传了版本号就查那个版本（--alpha 只决定通道，不该吞掉版本号）
+    rel = find_release(a.version, stream=stream,
+                       platform=a.platform, arch=a.arch)
     print(f"最新 {rel.version}  {rel.release_date[:10]}")
     print(f"  {human(rel.size)}  md5={rel.md5}")
     print(f"  {rel.url}")
@@ -46,7 +48,8 @@ def cmd_versions(a):
 
 def cmd_fetch(a):
     stream = "ALPHA" if a.alpha else None
-    rel = find_release(a.version, stream=stream)
+    rel = find_release(a.version, stream=stream,
+                       platform=a.platform, arch=a.arch)
     out = a.out or rel.filename
     print(f"{rel.version}  {human(rel.size)}  md5={rel.md5 or '-'}")
     print(f"{rel.url}\n")
@@ -79,7 +82,8 @@ def _b64md5(hexmd5: str) -> str:
 
 
 def cmd_modules(a):
-    mods = list_modules(a.version, stream="ALPHA" if a.alpha else None)
+    mods = list_modules(a.version, stream="ALPHA" if a.alpha else None,
+                        platform=a.platform, arch=a.arch)
     print(f"{len(mods)} 个条目\n")
     for m in mods:
         mb = m["size"] / 1024 / 1024
@@ -90,7 +94,9 @@ def cmd_modules(a):
 
 def cmd_fetchm(a):
     stream = "ALPHA" if a.alpha else None
-    mods = {m["id"]: m for m in list_modules(a.version, stream=stream)}
+    mods = {m["id"]: m for m in list_modules(a.version, stream=stream,
+                                             platform=a.platform,
+                                             arch=a.arch)}
     ids = ([x.strip() for x in a.only.split(",")] if a.only
            else [k for k, m in mods.items() if m["size"] > 1000 and m["url"]])
     pool = _pool(a.pool)
@@ -166,11 +172,19 @@ def main(argv=None):
     sv.add_argument("version", nargs="?")
     sv.add_argument("--alpha", action="store_true")
     sv.add_argument("--beta", action="store_true")
+    sv.add_argument("--platform", default="WINDOWS",
+                    help="WINDOWS / MAC_OS / LINUX（默认 WINDOWS）")
+    sv.add_argument("--arch", default="X86_64",
+                    help="X86_64 / ARM64（默认 X86_64）")
     sv.set_defaults(func=cmd_versions)
 
     sf = sub.add_parser("fetch", help="下载编辑器")
     sf.add_argument("--version", default=None)
     sf.add_argument("--alpha", action="store_true")
+    sf.add_argument("--platform", default="WINDOWS",
+                    help="WINDOWS / MAC_OS / LINUX（默认 WINDOWS）")
+    sf.add_argument("--arch", default="X86_64",
+                    help="X86_64 / ARM64（默认 X86_64）")
     sf.add_argument("--out")
     sf.add_argument("--pool")
     sf.add_argument("--workers", type=int, default=96)
@@ -180,11 +194,19 @@ def main(argv=None):
     sm = sub.add_parser("modules", help="列出某版本全部模块")
     sm.add_argument("--version", required=True)
     sm.add_argument("--alpha", action="store_true")
+    sm.add_argument("--platform", default="WINDOWS",
+                    help="WINDOWS / MAC_OS / LINUX（默认 WINDOWS）")
+    sm.add_argument("--arch", default="X86_64",
+                    help="X86_64 / ARM64（默认 X86_64）")
     sm.set_defaults(func=cmd_modules)
 
     fm = sub.add_parser("fetchm", help="下载模块")
     fm.add_argument("--version", required=True)
     fm.add_argument("--alpha", action="store_true")
+    fm.add_argument("--platform", default="WINDOWS",
+                    help="WINDOWS / MAC_OS / LINUX（默认 WINDOWS）")
+    fm.add_argument("--arch", default="X86_64",
+                    help="X86_64 / ARM64（默认 X86_64）")
     fm.add_argument("--only", help="逗号分隔的模块 id")
     fm.add_argument("--outdir", default="modules")
     fm.add_argument("--pool")

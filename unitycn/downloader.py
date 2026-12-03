@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from .pool import Pool
-from .probe import VALID_SIGS, probe
+from .probe import CURL, VALID_SIGS, probe
 from .unity import human
 
 DEFAULT_CHUNK_MB = 2
@@ -101,7 +101,7 @@ def _fetch_one(idx: int, start: int, end: int, url: str, pool: Pool | None,
             have = 0
 
         px = pool.pick() if (proxy_mode and pool) else None
-        cmd = ["curl.exe", "-s", "--connect-timeout", "8",
+        cmd = [CURL, "-s", "--connect-timeout", "8",
                "--max-time", "70",
                "--speed-limit", "4096", "--speed-time", "12",
                "-r", f"{a}-{b}", url]
@@ -155,7 +155,7 @@ def _probe_direct(url: str, timeout: int = 12) -> tuple[str, str]:
         pass
     try:
         r = subprocess.run(
-            ["curl.exe", "-s", "-L", "--max-redirs", "5",
+            [CURL, "-s", "-L", "--max-redirs", "5",
              "-o", out, "-w", "%{http_code}",
              "--connect-timeout", "6", "--max-time", str(timeout),
              "-r", "0-63", url],
@@ -246,7 +246,7 @@ def download(job: Job, pool: Pool | None = None,
 def _head_size(url: str, pool: Pool | None, proxy_mode: bool) -> int:
     """size 未提供时用 HEAD/Range 探测。"""
     px = pool.pick() if proxy_mode and pool else None
-    cmd = ["curl.exe", "-sI", "--max-time", "20", url]
+    cmd = [CURL, "-sI", "--max-time", "20", url]
     if px:
         cmd[1:1] = ["--proxy", px]
     try:

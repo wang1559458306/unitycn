@@ -21,11 +21,16 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
 import time
 from dataclasses import dataclass
+
+# curl 可执行文件名：Windows 是 curl.exe，macOS/Linux 是 curl。
+# 不要写死 curl.exe —— CI 的 ubuntu/macos job 会找不到（CONTRIBUTING 的约定）。
+CURL = shutil.which("curl.exe") or shutil.which("curl") or "curl"
 
 # 探测目标：Unity 7 alpha 的编辑器安装包（长期有效的公开文件）
 PROBE_URL = ("https://download.unity3d.com/download_unity/f4e960bd2f88/"
@@ -46,7 +51,9 @@ def _scratch() -> str:
     return _tls.path
 
 
-@dataclass(slots=True)
+# 注：不用 @dataclass(slots=True) —— slots 是 Python 3.10+ 才有的参数，
+# 本项目声明支持 3.9，写了会在 3.9 上 import 直接 TypeError（CI 实测挂过）。
+@dataclass
 class ProbeResult:
     proxy: str
     scheme: str
@@ -58,7 +65,7 @@ class ProbeResult:
         return self.code in ("200", "206") and self.sig in VALID_SIGS
 
 
-@dataclass(slots=True)
+@dataclass
 class BenchResult:
     proxy: str
     scheme: str
@@ -76,7 +83,7 @@ def probe(item: tuple[str, str], url: str = PROBE_URL, timeout: int = 12) -> Pro
     out = _scratch()
     with open(out, "wb"):
         pass                     # 先清空：curl 失败时不写文件，残留会造成假命中
-    cmd = ["curl.exe", "-s", "-o", out, "-w", "%{http_code}",
+    cmd = [CURL, "-s", "-o", out, "-w", "%{http_code}",
            "--proxy", f"{scheme}://{host}",
            "--connect-timeout", "6", "--max-time", str(timeout),
            "-r", "0-1023", url]   # 纪律一：固定 offset 0
@@ -99,7 +106,7 @@ def bench(item: tuple[str, str, int], url: str = PROBE_URL,
     a = idx * chunk_mb * 1024 * 1024
     b = a + chunk_mb * 1024 * 1024 - 1
     t0 = time.time()
-    cmd = ["curl.exe", "-s", "-o", "NUL", "-w", "%{http_code} %{size_download}",
+    cmd = [CURL, "-s", "-o", os.devnull, "-w", "%{http_code} %{size_download}",
            "--proxy", f"{scheme}://{host}",
            "--connect-timeout", "8", "--max-time", str(timeout),
            "-r", f"{a}-{b}", url]

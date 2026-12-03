@@ -2,7 +2,7 @@
 
 **在中国大陆获取 Unity 6 / 7 编辑器与构建模块 —— 无需 VPN，用公开 API + 分片并发。**
 
-> 本文所有结论均为实测（2026-11，上海电信家庭宽带，出口 IP 段 `112.x`）。
+> 本文所有结论均为实测（2026-11，电信家庭宽带，出口 IP 段 `112.x`）。
 > 不猜测、不转述、不引用未验证的说法。
 
 ---
@@ -292,7 +292,7 @@ Get-Content "$AP\NDK\source.properties"
 **根因：安装器所在路径太长。** 复制到 `D:\u7.exe` 再跑 → 一次成功。
 
 ```
-C:\Users\...\Documents\deepseek-harness\default-workspace\unity7\UnitySetup64-7000.0.0a20.exe   ❌ 退出码 2
+C:\Users\...\Documents\<很长的目录>\UnitySetup64-7000.0.0a20.exe   ❌ 退出码 2
 D:\u7.exe                                                                                        ✅ 退出码 0
 ```
 

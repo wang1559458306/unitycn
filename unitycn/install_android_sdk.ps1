@@ -1,7 +1,22 @@
 # 把已下载的 SDK/NDK/JDK 铺到 Unity 期望的路径
+#
+# 用法：
+#   .\install_android_sdk.ps1
+#   .\install_android_sdk.ps1 -ModulesDir D:\downloads\modules -EditorRoot D:\Unity\Editors\6000.0.85f2
+#
+# 参数不给时：组件包默认在仓库根目录的 modules\ 下（fetchm 的默认输出），
+# 编辑器根目录默认按 7000.0.0a20 拼 —— 换版本记得传 -EditorRoot。
+param(
+    [string]$ModulesDir = "",
+    [string]$EditorRoot = "D:\Unity\Editors\7000.0.0a20"
+)
 $ErrorActionPreference = 'Continue'
-$M   = "C:\Users\Administrator\Documents\deepseek-harness\default-workspace\unity7\modules"
-$AP  = "D:\Unity\Editors\7000.0.0a20\Editor\Data\PlaybackEngines\AndroidPlayer"
+if (-not $ModulesDir) {
+    # 脚本在 unitycn\ 下，仓库根是上一级
+    $ModulesDir = Join-Path (Split-Path -Parent $PSScriptRoot) "modules"
+}
+$M   = $ModulesDir
+$AP  = "$EditorRoot\Editor\Data\PlaybackEngines\AndroidPlayer"
 $SDK = "$AP\SDK"
 $NDK = "$AP\NDK"
 $JDK = "$AP\OpenJDK"

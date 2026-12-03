@@ -1,7 +1,7 @@
 # 实测记录（2026-11-22）
 
 本文件记录项目的**事实基线**。README 里的每个数字都来自这里。
-环境：Windows 10.0.19045 / 上海电信家庭宽带 / 出口 IP `112.32.193.79`（Cloudflare `loc=CN`）。
+环境：Windows 10.0.19045 / 电信家庭宽带 / 出口 IP 段 `112.x`（Cloudflare `loc=CN`）。
 
 ---
 
@@ -161,7 +161,7 @@ Location: https://download.unitychina.cn/download_unity/f4e960bd2f88/Windows64Ed
 | CRC 校验失败 | 加 `/NCRC` | 仍退出码 2 → 推翻 |
 | **路径过长** | 复制到 `D:\u7.exe` 重跑 | **退出码 0，成功** |
 
-机器状态：`LongPathsEnabled = 0`，`EnableLUA = 0`。
+机器状态：`LongPathsEnabled = 0`。
 
 同一问题在模块安装器上可复现（`UnitySetup-Android-Support...exe` 同样需要短路径）。
 

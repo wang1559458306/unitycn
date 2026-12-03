@@ -40,12 +40,14 @@ HUB_RELEASES = {
     "linux": "https://public-cdn.cloud.unity3d.com/hub/prod/releases-linux.json",
 }
 
-# 被区域重定向的主机（请求它一定带代理）
+# 被区域重定向的主机（请求它一定带代理）。
+# 注意 public-cdn.cloud.unity3d.com 不在此列：它的发布清单国内可直连，
+# 只有 /download 路径下的文件本体需要代理（见 needs_proxy）。
 BLOCKED_HOSTS = ("download.unity3d.com", "netstorage.unity3d.com",
-                 "beta.unity3d.com", "public-cdn.cloud.unity3d.com")
+                 "beta.unity3d.com")
 
 
-@dataclass(slots=True)
+@dataclass
 class Release:
     version: str
     url: str
@@ -153,7 +155,7 @@ def hub_releases(platform: str = "win32") -> list[dict]:
 
 def needs_proxy(url: str) -> bool:
     """粗判某 URL 是否位于被区域重定向的主机。"""
-    return any(h in url for h in BLOCKED_HOSTS[:-1]) or \
+    return any(h in url for h in BLOCKED_HOSTS) or \
         url.startswith("https://public-cdn.cloud.unity3d.com/download")
 
 

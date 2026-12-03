@@ -57,7 +57,7 @@ unitycn fetchm --version 7000.0.0a20 --alpha --only android,windows-il2cpp
 | `docs/FAQ.md` | 常见问题（含"为什么 96 并发""免费池太慢怎么办"） |
 | `CONTRIBUTING.md` | 怎么补代理源、怎么报失效源 |
 | `unitycn/` | 包源码（9 个模块 + Android SDK 铺装脚本） |
-| `tests/test_units.py` | 16 个单元测试，不依赖网络 |
+| `tests/test_units.py` | 23 个单元测试，不依赖网络 |
 | `archive/` | 早期探索脚本（功能已并入包，保留作证据） |
 | `modules/` | 已下载的 Android SDK/NDK 组件（1.16 GB，可直连重下） |
 
