@@ -13,6 +13,14 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
         python: ["3.9", "3.12", "3.13"]
+        # GitHub 的 ubuntu-latest（26.04）已不提供 Python 3.9，
+        # 3.9 的 Ubuntu job 单独钉在 ubuntu-24.04 上。
+        exclude:
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
