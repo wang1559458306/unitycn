@@ -1,5 +1,9 @@
 # unitycn
 
+[![CI](https://github.com/wang1559458306/unitycn/actions/workflows/ci.yml/badge.svg)](https://github.com/wang1559458306/unitycn/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 **在中国大陆获取 Unity 6 / 7 编辑器与构建模块 —— 无需 VPN，用公开 API + 分片并发。**
 
 > 本文所有结论均为实测（2026-11，电信家庭宽带，出口 IP 段 `112.x`）。
